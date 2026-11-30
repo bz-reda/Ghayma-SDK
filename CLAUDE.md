@@ -72,10 +72,10 @@ src/
 - **Retries**: 5xx and network errors only, exponential backoff with jitter (defaults: 30 s timeout, 2 retries). `rawFetch` is the streaming path (downloads), with its own 300 s timeout.
 - `GhaymaError` carries `message`, `status`, `code`, `details`.
 - **Databases**: engines are `postgres`, `mongodb`, `valkey`. `getCredentials` / `getConnection` return only the calling site's own credential and work in-cluster only; the backend answers `409 no_own_credential`, `403 site_key_required`, `403 not_connected` or `410 shared_credentials_retired` otherwise.
-- **Compatibility that must not break** (each is somebody's running app):
+- **Legacy compatibility.** Remove one of these when you come across it, once nothing still uses it, and say in the PR how you know (published versions, the platform's injected env names, the apps that import the alias). What cannot be checked counts as possible use and stays:
   - The deprecated aliases `EspaceTech` (for `Ghayma`), `EspaceError` (for `GhaymaError`) and `EspaceAuth` (for `GhaymaAuth`).
   - The legacy env names read as silent fallbacks. Keep them in code and tests; never in the README, public JSDoc, error messages or the CHANGELOG.
-  - The session storage key `espace_auth_session` and its lock name `espace_auth_session:lock`. Renaming either signs every end user out.
+  - The session storage key `espace_auth_session` and its lock name `espace_auth_session:lock`. Renaming either signs every end user out, and their browsers cannot be checked: this one stays until a migration reads the old key.
 - The server entry targets Node and edge runtimes, the client entry browsers (and servers holding a `serverKey`). Both use `globalThis` and guard `process.env`.
 - After a release that changes the client entry, the `@ghayma/auth` alias package (`../Auth-SDK`) follows, and `../Docs/content/sdk/` is updated.
 - `docs/superpowers/plans/` holds dated plans and is not shipped (`files`: `dist`, README, CHANGELOG, LICENSE).
